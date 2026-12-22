@@ -1,0 +1,53 @@
+How to establish what to paralellize.
+
+1. What tasks run independently from one another? 
+** 2 tasks are independent if neither needs the result of the other to execute.
+
+2. Which tasks in ur directory scanner depend on the results of the previous tasks?
+- Directory scanning → HashMap containing files grouped by size.
+- Size grouping → Identification of potential duplicates.
+- Potential duplicates → SHA-256 hashing.
+- Hashing → Grouping and displaying actual duplicates.
+
+** One small correction: 
+Files.isDirectory() can check a path 
+without first calling Files.exists(). 
+Your guard clause imposes that execution order, 
+but it isn't a strict data dependency.
+
+3. Which tasks do you think consume the most execution time in you program and why? 
+- The hashing. It requires:
+-- Disk i/o: reading the contents of each file
+-- CPU Computation: Calculating SHA-256 over those contents
+- It's complexity is O(B)
+where B is the total numberof Bytes being hashed.
+
+4. What additional overhead could we introduce by parallelizing the hashing process?
+** Overhead is the additional work required to enable 
+parallel execution, rather than perform the actual task.
+For example, instead of one process hashing 100 files,
+you have 4 processes.
+Now you also need to distribute files among processes, 
+communicate between processes and collect and merge their results.
+Parallelization is worthwile only when the time saved exceeds
+the additional overhead.
+
+5. Suppose u have 4 processes and 100 files to hash. Does giving all of the workers
+the same number of files (25) mean that work is assigned equally?
+- no, files have different sizes.
+- this is called LOAD IMBALANCE.
+
+6. Since your HashMap already contains file sizes, 
+how could you use that information 
+to distribute the workload more evenly?
+- This is called dynamic load balancing.
+
+Instead of assigning all files beforehand, 
+we assign new files whenever a worker becomes available. 
+This reduces idle time and adapts to different processing 
+speeds. However, it introduces more communication overhead.
+
+7. Would u assing files one at a time to available workers
+or give them small batches of files? What would be the advantage
+of each approach?
+
